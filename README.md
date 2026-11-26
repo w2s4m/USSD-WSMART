@@ -1,4 +1,4 @@
-# USSD Pay v3.0
+# USSD WSMART v3.0
 
 تطبيق ويب تفاعلي (PWA) لتحويل الأموال بسهولة عبر **جوال باي** و**بال باي**.
 
@@ -106,7 +106,7 @@ npx http-server -p 8000
 ## 📂 هيكل المشروع
 
 ```
-USSD-Pay-v3/
+USSD-WSMART-v3/
 ├── index.html          # الصفحة الرئيسية
 ├── settings.html       # صفحة الإعدادات
 ├── offline.html        # صفحة عدم الاتصال

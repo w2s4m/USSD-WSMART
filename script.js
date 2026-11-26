@@ -1,12 +1,12 @@
 // =====================
-// USSD Pay v2.8
+// USSD WSMART v2.8
 // =====================
 
 const APP_VERSION = "2.8";
 
 const VERSION_URL =
 
-"/USSD/version.json";
+"version.json";
 
 const savedVersion =
 localStorage.getItem(

@@ -1,9 +1,9 @@
 // =============================
-// USSD Pay v3.0 - App Logic
+// USSD WSMART v3.0 - App Logic
 // =============================
 
 const APP_VERSION = '3.0';
-const CACHE_VERSION = 'ussd-pay-v3.0';
+const CACHE_VERSION = 'ussd-wsmart-v3.0';
 let selectedService = 'jawwal';
 let currentUSSD = '';
 let historyExpanded = false;

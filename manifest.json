@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "USSD Pay - تحويل أموال سريع",
-  "short_name": "USSD Pay",
-  "description": "تطبيق USSD Pay لتحويل الأموال عبر جوال باي وبال باي",
+  "name": "USSD WSMART - تحويل أموال سريع",
+  "short_name": "USSD WSMART",
+  "description": "تطبيق USSD WSMART لتحويل الأموال عبر جوال باي وبال باي",
   
   "lang": "ar",
   "dir": "rtl",
@@ -19,13 +19,13 @@
   "categories": ["finance", "utilities", "productivity"],
   "screenshots": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%230f172a' width='540' height='720'/><text x='270' y='360' font-size='80' font-weight='bold' text-anchor='middle' fill='%232563eb' font-family='Arial'>₪</text><text x='270' y='420' font-size='24' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial'>USSD Pay</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%230f172a' width='540' height='720'/><text x='270' y='360' font-size='80' font-weight='bold' text-anchor='middle' fill='%232563eb' font-family='Arial'>₪</text><text x='270' y='420' font-size='24' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial'>USSD WSMART</text></svg>",
       "sizes": "540x720",
       "type": "image/svg+xml",
       "form_factor": "narrow"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><rect fill='%230f172a' width='1280' height='720'/><text x='640' y='360' font-size='120' font-weight='bold' text-anchor='middle' fill='%232563eb' font-family='Arial'>₪</text><text x='640' y='420' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial'>USSD Pay v3.0</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><rect fill='%230f172a' width='1280' height='720'/><text x='640' y='360' font-size='120' font-weight='bold' text-anchor='middle' fill='%232563eb' font-family='Arial'>₪</text><text x='640' y='420' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial'>USSD WSMART v3.0</text></svg>",
       "sizes": "1280x720",
       "type": "image/svg+xml",
       "form_factor": "wide"
