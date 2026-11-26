@@ -1,5 +1,5 @@
-// USSD WSMART v5.1 - Service Worker
-const CACHE_NAME = 'ussd-wsmart-v5.1';
+// USSD WSMART v5.2 - Service Worker
+const CACHE_NAME = 'ussd-wsmart-v5.2';
 const STATIC_ASSETS = [
     './',
     './index.html',

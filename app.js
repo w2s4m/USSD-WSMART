@@ -1,11 +1,11 @@
 // =============================
-// USSD WSMART v5.1 - App System
+// USSD WSMART v5.2 - App System
 // Single-page app: views, dashboard, wizard, contacts, history
 // Storage keys unchanged from v3/v4 (receivers, history, theme,
 // ussd_password, lastAmount, ios_install_dismissed)
 // =============================
 
-const APP_VERSION = '5.1';
+const APP_VERSION = '5.2';
 
 let currentUSSD = '';
 let selectedService = 'jawwal';
@@ -359,10 +359,39 @@ function normalizePhone(raw) {
     return p;
 }
 
+// Extract a phone number from arbitrary clipboard text and normalize it
+function extractPhone(text) {
+    const m = String(text || '').match(/\+?\d[\d\s\-()]{6,}\d/);
+    if (!m) return '';
+    const digits = m[0].replace(/[^\d+]/g, '');
+    const phone = normalizePhone(digits);
+    return phone.replace(/\D/g, '').length >= 9 ? phone : '';
+}
+
+// Safari/iOS path: copy the number in the Contacts app, then paste it here
+async function pastePhone(target) {
+    vibrate(20);
+    const phoneField = document.getElementById(target === 'contact' ? 'cPhone' : 'phone');
+    let text = '';
+    try {
+        text = await navigator.clipboard.readText();
+    } catch (e) {
+        text = '';
+    }
+    const phone = extractPhone(text);
+    if (phone) {
+        if (phoneField) phoneField.value = phone;
+        showToast('✓ تم لصق الرقم: ' + phone);
+    } else {
+        if (phoneField) phoneField.focus();
+        showToast('انسخ الرقم من تطبيق جهات الاتصال أولاً، بعدين اضغط هون — أو الصقه يدوياً بالضغط المطوّل على حقل الرقم', 4200);
+    }
+}
+
 async function pickFromDeviceContacts(mode) {
     vibrate(20);
     if (!deviceContactsSupported()) {
-        showToast('متصفحك لا يدعم اختيار جهات اتصال الجوال — جرّب Chrome على أندرويد، أو اختر من «جهاتي»', 3600);
+        showToast('سفاري ما بيدعم اختيار جهات الاتصال مباشرة — انسخ الرقم من تطبيق جهات الاتصال واضغط «لصق رقم منسوخ»', 4200);
         return;
     }
     try {

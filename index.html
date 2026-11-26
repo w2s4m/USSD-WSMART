@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
     <meta name="description" content="USSD WSMART — حوّل أموالك بسهولة عبر جوال باي وبال باي">
     <meta name="theme-color" content="#070d0b">
-    <title>USSD WSMART v5.1</title>
+    <title>USSD WSMART v5.2</title>
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
@@ -163,8 +163,11 @@
             <section class="wpanel" id="wpanel2">
                 <div class="card">
                     <h2 class="card-title"><i class="fas fa-receipt"></i> تفاصيل التحويلة</h2>
-                    <button type="button" class="btn btn-secondary btn-block" style="margin-bottom:14px" onclick="pickFromDeviceContacts('transfer')">
+                    <button type="button" class="btn btn-secondary btn-block" style="margin-bottom:10px" onclick="pickFromDeviceContacts('transfer')">
                         <i class="fas fa-address-book"></i> اختيار من جهات اتصال الجوال
+                    </button>
+                    <button type="button" class="btn btn-outline btn-block" style="margin-bottom:14px" onclick="pastePhone('transfer')">
+                        <i class="fas fa-paste"></i> لصق رقم منسوخ من جهات الاتصال
                     </button>
                     <div class="form-group">
                         <label class="form-label" for="receiverName">اسم المستلم</label>
@@ -237,6 +240,9 @@
                 <button type="button" class="btn btn-secondary btn-block" style="margin-top:10px" onclick="pickFromDeviceContacts('import')">
                     <i class="fas fa-mobile-screen-button"></i> استيراد من جهات اتصال الجوال
                 </button>
+                <button type="button" class="btn btn-outline btn-block" style="margin-top:10px" onclick="pastePhone('contact')">
+                    <i class="fas fa-paste"></i> لصق رقم منسوخ من جهات الاتصال
+                </button>
             </section>
         </main>
 
@@ -265,7 +271,7 @@
         <main id="view-settings" class="view">
             <div class="view-head">
                 <h2 class="view-title">الإعدادات</h2>
-                <span class="view-sub">USSD WSMART v5.1</span>
+                <span class="view-sub">USSD WSMART v5.2</span>
             </div>
 
             <section class="card">
@@ -305,7 +311,7 @@
         </main>
 
         <footer class="footer">
-            <p>USSD WSMART v5.1</p>
+            <p>USSD WSMART v5.2</p>
             <p>حوّل بذكاء… بسرعة وأمان</p>
         </footer>
     </div>
