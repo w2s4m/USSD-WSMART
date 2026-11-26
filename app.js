@@ -1,11 +1,11 @@
 // =============================
-// USSD WSMART v5.0 - App System
+// USSD WSMART v5.1 - App System
 // Single-page app: views, dashboard, wizard, contacts, history
 // Storage keys unchanged from v3/v4 (receivers, history, theme,
 // ussd_password, lastAmount, ios_install_dismissed)
 // =============================
 
-const APP_VERSION = '5.0';
+const APP_VERSION = '5.1';
 
 let currentUSSD = '';
 let selectedService = 'jawwal';
@@ -341,6 +341,62 @@ function selectReceiver(receiver) {
     document.getElementById('receiverName').value = receiver.name;
     document.getElementById('phone').value = receiver.phone;
     vibrate(20);
+}
+
+// ===== Device Contacts (Contact Picker API) =====
+// Works on Chrome/Android. On unsupported browsers (e.g. iPhone Safari)
+// we explain and point the user to the in-app contacts instead.
+function deviceContactsSupported() {
+    return 'contacts' in navigator && typeof navigator.contacts.select === 'function';
+}
+
+function normalizePhone(raw) {
+    let p = String(raw || '').replace(/[\s\-()]/g, '');
+    if (p.startsWith('+970')) p = '0' + p.slice(4);
+    else if (p.startsWith('+972')) p = '0' + p.slice(4);
+    else if (p.startsWith('970') && p.length > 10) p = '0' + p.slice(3);
+    else if (p.startsWith('972') && p.length > 10) p = '0' + p.slice(3);
+    return p;
+}
+
+async function pickFromDeviceContacts(mode) {
+    vibrate(20);
+    if (!deviceContactsSupported()) {
+        showToast('متصفحك لا يدعم اختيار جهات اتصال الجوال — جرّب Chrome على أندرويد، أو اختر من «جهاتي»', 3600);
+        return;
+    }
+    try {
+        const picked = await navigator.contacts.select(['name', 'tel'], { multiple: mode === 'import' });
+        if (!picked || picked.length === 0) return;
+
+        if (mode === 'transfer') {
+            const c = picked[0];
+            const tel = c.tel && c.tel[0] ? normalizePhone(c.tel[0]) : '';
+            const name = c.name && c.name[0] ? c.name[0] : '';
+            if (!tel) { showToast('الجهة المختارة بدون رقم جوال'); return; }
+            document.getElementById('phone').value = tel;
+            if (name) document.getElementById('receiverName').value = name;
+            showToast('✓ تم جلب الرقم من جهات الاتصال');
+        } else {
+            const receivers = getReceivers();
+            let added = 0, skipped = 0;
+            picked.forEach(c => {
+                const tel = c.tel && c.tel[0] ? normalizePhone(c.tel[0]) : '';
+                const name = c.name && c.name[0] ? c.name[0] : tel;
+                if (!tel || receivers.some(r => r.phone === tel)) { skipped++; return; }
+                receivers.push({ id: Date.now() + added, name, phone: tel, favorite: false, added: new Date().toISOString() });
+                added++;
+            });
+            if (added) {
+                saveReceivers(receivers);
+                renderContacts(); loadFavorites(); renderDashboard(); renderSettingsInfo();
+            }
+            showToast(added ? ('✓ تم استيراد ' + added + ' جهة' + (skipped ? ' (تخطيت ' + skipped + ' مكررة/بدون رقم)' : '')) : 'ما تم استيراد أي جهة جديدة', 3200);
+        }
+    } catch (e) {
+        // User cancelled the picker — stay silent
+        if (e && e.name !== 'AbortError') showToast('تعذّر فتح جهات الاتصال');
+    }
 }
 
 // Legacy hooks used by old pages
