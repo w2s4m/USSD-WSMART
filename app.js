@@ -1,77 +1,94 @@
 // =============================
-// USSD WSMART v4.0 - App Logic
+// USSD WSMART v5.0 - App System
+// Single-page app: views, dashboard, wizard, contacts, history
+// Storage keys unchanged from v3/v4 (receivers, history, theme,
+// ussd_password, lastAmount, ios_install_dismissed)
 // =============================
 
-const APP_VERSION = '4.0';
-const CACHE_VERSION = 'ussd-wsmart-v4.0';
-let selectedService = 'jawwal';
-let currentUSSD = '';
-let historyExpanded = false;
-let deferredPrompt = null;
+const APP_VERSION = '5.0';
 
-// ===== Initialization =====
+let currentUSSD = '';
+let selectedService = 'jawwal';
+let deferredPrompt = null;
+let historyFilter = 'all';
+let wizardStep = 1;
+
+const SERVICE_NAMES = { jawwal: 'Jawwal Pay', palpay: 'Pal Pay' };
+
+// ===== App Init =====
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
 });
 
 function initApp() {
     loadTheme();
-    loadReceivers();
-    loadHistory();
-    loadLastAmount();
     detectDevice();
     updateClock();
-    setupServiceWorkerUpdate();
+    setInterval(updateClock, 1000);
     setupNetworkListener();
     setupServiceButtons();
+    renderAll();
+    loadLastAmount();
     setupInstallPrompt();
     setupIOSDetection();
-    
-    setInterval(updateClock, 1000);
-    
+    setupServiceWorkerUpdate();
+    setupSearch();
+    setupImport();
+
+    // Deep links: manifest shortcuts (?service=jawwal|palpay) and ?view=
+    const params = new URLSearchParams(location.search);
+    const svc = params.get('service');
+    if (svc === 'jawwal' || svc === 'palpay') {
+        selectService(svc);
+        showView('transfer');
+    } else if (params.get('view')) {
+        showView(params.get('view'));
+    }
+
+    // Hide splash after 1.2s
     setTimeout(() => {
         const splash = document.getElementById('splash');
         if (splash) splash.style.display = 'none';
-    }, 2500);
+    }, 1200);
 }
 
-// ===== Theme Management =====
+function renderAll() {
+    renderDashboard();
+    loadFavorites();
+    renderRecent();
+    renderContacts();
+    renderHistory();
+    renderSettingsInfo();
+}
+
+// ===== Theme =====
 function loadTheme() {
     const theme = localStorage.getItem('theme') || 'dark';
-    if (theme === 'light') {
-        document.body.classList.add('light-theme');
-        updateThemeIcon();
-    }
+    if (theme === 'light') document.body.classList.add('light-theme');
+    else document.body.classList.remove('light-theme');
+    updateThemeIcon();
 }
 
 function toggleTheme() {
-    document.body.classList.toggle('light-theme');
-    const isLight = document.body.classList.contains('light-theme');
+    const isLight = document.body.classList.toggle('light-theme');
     localStorage.setItem('theme', isLight ? 'light' : 'dark');
     updateThemeIcon();
-    showToast('تم تغيير المظهر');
-    vibrate(25);
+    vibrate(15);
 }
 
 function updateThemeIcon() {
-    const icon = document.querySelector('.btn-icon i');
-    if (icon) {
-        const isLight = document.body.classList.contains('light-theme');
-        icon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
-    }
+    const icon = document.getElementById('themeIcon');
+    if (!icon) return;
+    icon.className = document.body.classList.contains('light-theme') ? 'fas fa-moon' : 'fas fa-sun';
 }
 
-// ===== Notifications =====
+// ===== UI Helpers =====
 function showToast(message, duration = 2000) {
     const toast = document.getElementById('toast');
     if (!toast) return;
-    
     toast.textContent = message;
     toast.classList.add('show');
-    
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, duration);
+    setTimeout(() => toast.classList.remove('show'), duration);
 }
 
 function showLoader(show = true) {
@@ -79,129 +96,245 @@ function showLoader(show = true) {
     if (loader) loader.style.display = show ? 'flex' : 'none';
 }
 
-// ===== Vibration (Haptic Feedback) =====
 function vibrate(ms = 25) {
-    if (navigator.vibrate) {
-        navigator.vibrate(ms);
-    }
+    if ('vibrate' in navigator) { try { navigator.vibrate(ms); } catch (e) {} }
 }
 
-// ===== Device Detection =====
+function escapeHtml(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function fmtNum(n) {
+    n = Number(n) || 0;
+    return n % 1 === 0 ? String(n) : n.toFixed(2);
+}
+
+// ===== Device & Clock =====
 function detectDevice() {
-    const ua = navigator.userAgent;
-    let device = 'جهاز';
-    
-    if (/iPhone/i.test(ua)) device = 'iPhone';
-    else if (/iPad/i.test(ua)) device = 'iPad';
-    else if (/Samsung/i.test(ua)) device = 'Samsung';
-    else if (/Xiaomi|Redmi|Mi/i.test(ua)) device = 'Xiaomi';
-    else if (/Huawei/i.test(ua)) device = 'Huawei';
-    else if (/Realme/i.test(ua)) device = 'Realme';
-    else if (/OPPO/i.test(ua)) device = 'OPPO';
-    else if (/Vivo/i.test(ua)) device = 'Vivo';
-    else if (/Android/i.test(ua)) device = 'Android';
-    else if (/Mac/i.test(ua)) device = 'Mac';
-    else if (/Windows/i.test(ua)) device = 'Windows';
-    
     const el = document.getElementById('deviceName');
-    if (el) el.textContent = device;
-    
-    return device;
+    if (!el) return;
+    const ua = navigator.userAgent;
+    let name = 'جهازي';
+    if (/android/i.test(ua)) name = 'Android';
+    else if (/iphone/i.test(ua)) name = 'iPhone';
+    else if (/ipad/i.test(ua)) name = 'iPad';
+    else if (/windows/i.test(ua)) name = 'Windows';
+    else if (/macintosh/i.test(ua)) name = 'Mac';
+    el.textContent = name + ' • USSD WSMART v' + APP_VERSION;
 }
 
-// ===== Clock =====
 function updateClock() {
     const now = new Date();
-    
-    const timeStr = now.toLocaleTimeString('ar-PS', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    });
-    
-    const dateStr = now.toLocaleDateString('ar-PS', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-    });
-    
-    const timeEl = document.getElementById('timeText');
     const dateEl = document.getElementById('dateText');
-    
-    if (timeEl) timeEl.textContent = timeStr;
-    if (dateEl) dateEl.textContent = dateStr;
+    const timeEl = document.getElementById('timeText');
+    if (dateEl) dateEl.textContent = now.toLocaleDateString('ar-PS', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (timeEl) timeEl.textContent = now.toLocaleTimeString('ar-PS', { hour: '2-digit', minute: '2-digit' });
 }
 
 // ===== Network Status =====
 function setupNetworkListener() {
-    const updateStatus = () => {
-        const statusEl = document.getElementById('networkStatus');
-        if (!statusEl) return;
-        
+    const el = document.getElementById('networkStatus');
+    const update = () => {
+        if (!el) return;
         if (navigator.onLine) {
-            statusEl.innerHTML = '<i class="fas fa-wifi"></i> متصل';
-            statusEl.className = 'info-item status-online';
+            el.classList.remove('status-offline'); el.classList.add('status-online');
+            el.innerHTML = '<i class="fas fa-wifi"></i> متصل';
         } else {
-            statusEl.innerHTML = '<i class="fas fa-wifi-slash"></i> غير متصل';
-            statusEl.className = 'info-item status-offline';
+            el.classList.remove('status-online'); el.classList.add('status-offline');
+            el.innerHTML = '<i class="fas fa-wifi-slash"></i> بدون اتصال';
         }
     };
-    
-    window.addEventListener('online', updateStatus);
-    window.addEventListener('offline', updateStatus);
-    updateStatus();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
 }
 
-// ===== Service Selection =====
+// ===== Views / Navigation =====
+function showView(name) {
+    const views = ['home', 'transfer', 'contacts', 'history', 'settings'];
+    if (!views.includes(name)) name = 'home';
+    views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('active', v === name);
+    });
+    document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.nav === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (name === 'home') { renderDashboard(); renderRecent(); loadFavorites(); }
+    if (name === 'contacts') renderContacts();
+    if (name === 'history') renderHistory();
+    if (name === 'settings') renderSettingsInfo();
+}
+
+// ===== Services =====
 function setupServiceButtons() {
-    const buttons = document.querySelectorAll('.service-btn');
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            buttons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedService = btn.dataset.service;
-            vibrate(20);
-        });
+    document.querySelectorAll('.service-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectService(btn.dataset.service));
     });
 }
 
-// ===== Storage Management =====
+function selectService(service) {
+    selectedService = service;
+    document.querySelectorAll('.service-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.service === service);
+    });
+    vibrate(20);
+}
+
+// ===== Transfer Wizard =====
+function startTransfer() {
+    showView('transfer');
+    wizardGo(1);
+}
+
+function wizardGo(step) {
+    wizardStep = step;
+    [1, 2, 3].forEach(n => {
+        const panel = document.getElementById('wpanel' + n);
+        if (panel) panel.classList.toggle('active', n === step);
+        const dot = document.getElementById('wstep' + n);
+        if (dot) {
+            dot.classList.toggle('active', n === step);
+            dot.classList.toggle('done', n < step);
+        }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function wizardNext(step) {
+    if (step === 3) {
+        const phone = document.getElementById('phone').value.trim();
+        const amount = document.getElementById('amount').value.trim();
+        if (!phone || !amount || Number(amount) <= 0) {
+            showToast('أدخل الرقم والمبلغ أولاً');
+            return;
+        }
+        fillReview();
+    }
+    vibrate(20);
+    wizardGo(step);
+}
+
+function fillReview() {
+    const name = document.getElementById('receiverName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const amount = document.getElementById('amount').value.trim();
+    document.getElementById('reviewService').textContent = SERVICE_NAMES[selectedService] || selectedService;
+    document.getElementById('reviewName').textContent = name || '—';
+    document.getElementById('reviewPhone').textContent = phone || '—';
+    document.getElementById('reviewAmount').textContent = amount ? fmtNum(amount) + ' ₪' : '—';
+}
+
+function loadLastAmount() {
+    const amount = localStorage.getItem('lastAmount');
+    const el = document.getElementById('amount');
+    if (amount && el) el.value = amount;
+}
+
+// ===== Receivers / Contacts =====
 function getReceivers() {
-    return JSON.parse(localStorage.getItem('receivers') || '[]');
+    try { return JSON.parse(localStorage.getItem('receivers') || '[]'); } catch (e) { return []; }
 }
 
 function saveReceivers(data) {
     localStorage.setItem('receivers', JSON.stringify(data));
 }
 
-function loadReceivers() {
+function saveReceiver() {
+    vibrate(25);
+    const name = document.getElementById('receiverName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    if (!name || !phone) { showToast('أدخل الاسم والرقم'); return; }
     const receivers = getReceivers();
-    const hasFavorites = receivers.some(r => r.favorite);
-    
-    if (hasFavorites) {
-        const section = document.getElementById('favoritesSection');
-        if (section) section.style.display = 'block';
-        loadFavorites();
-    }
+    if (receivers.some(r => r.phone === phone)) { showToast('الرقم محفوظ مسبقاً'); return; }
+    receivers.push({ id: Date.now(), name, phone, favorite: false, added: new Date().toISOString() });
+    saveReceivers(receivers);
+    renderContacts(); loadFavorites(); renderDashboard(); renderSettingsInfo();
+    showToast('✓ تم حفظ المستلم');
 }
 
-function loadFavorites() {
+function addContact() {
+    vibrate(25);
+    const nameEl = document.getElementById('cName');
+    const phoneEl = document.getElementById('cPhone');
+    const name = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    if (!name || !phone) { showToast('أدخل الاسم والرقم'); return; }
     const receivers = getReceivers();
-    const list = document.getElementById('favoritesList');
+    if (receivers.some(r => r.phone === phone)) { showToast('الرقم محفوظ مسبقاً'); return; }
+    receivers.push({ id: Date.now(), name, phone, favorite: false, added: new Date().toISOString() });
+    saveReceivers(receivers);
+    nameEl.value = ''; phoneEl.value = '';
+    renderContacts(); loadFavorites(); renderDashboard(); renderSettingsInfo();
+    showToast('✓ تمت إضافة الجهة');
+}
+
+function renderContacts(filter) {
+    const list = document.getElementById('contactsList');
     if (!list) return;
-    
+    const q = (filter != null ? filter : (document.getElementById('contactSearch') || {}).value || '').trim();
+    let receivers = getReceivers().slice().sort((a, b) => (b.favorite - a.favorite) || a.name.localeCompare(b.name, 'ar'));
+    if (q) receivers = receivers.filter(r => r.name.includes(q) || r.phone.includes(q));
+    const countEl = document.getElementById('contactsCount');
+    if (countEl) countEl.textContent = getReceivers().length + ' جهة';
     list.innerHTML = '';
-    receivers.filter(r => r.favorite).forEach(receiver => {
+    if (receivers.length === 0) {
+        list.innerHTML = '<div class="list-empty">' + (q ? 'لا نتائج مطابقة لبحثك' : 'لا توجد جهات بعد — أضف أول جهة من تحت') + '</div>';
+        return;
+    }
+    receivers.forEach(r => {
         const item = document.createElement('div');
-        item.className = 'favorite-item';
-        item.innerHTML = `
-            <div class="favorite-avatar">${receiver.name.charAt(0)}</div>
-            <div class="favorite-name">${receiver.name}</div>
-            <div class="favorite-phone">${receiver.phone}</div>
-        `;
-        item.onclick = () => selectReceiver(receiver);
+        item.className = 'contact-item';
+        item.innerHTML =
+            '<div class="contact-avatar">' + escapeHtml(r.name.charAt(0)) + '</div>' +
+            '<div class="contact-main"><div class="contact-name">' + escapeHtml(r.name) + '</div>' +
+            '<div class="contact-phone">' + escapeHtml(r.phone) + '</div></div>' +
+            '<div class="contact-actions">' +
+            '<button class="icon-action" title="تحويل"><i class="fas fa-paper-plane"></i></button>' +
+            '<button class="icon-action fav' + (r.favorite ? ' fav-on' : '') + '" title="المفضلة"><i class="fas fa-star"></i></button>' +
+            '<button class="icon-action danger del" title="حذف"><i class="fas fa-trash"></i></button>' +
+            '</div>';
+        item.querySelector('.fa-paper-plane').closest('button').onclick = () => transferToContact(r.id);
+        item.querySelector('.fav').onclick = () => toggleFavorite(r.id);
+        item.querySelector('.del').onclick = () => deleteContact(r.id);
         list.appendChild(item);
     });
+}
+
+function setupSearch() {
+    const input = document.getElementById('contactSearch');
+    if (input) input.addEventListener('input', () => renderContacts(input.value));
+}
+
+function toggleFavorite(id) {
+    const receivers = getReceivers();
+    const r = receivers.find(x => x.id === id);
+    if (!r) return;
+    r.favorite = !r.favorite;
+    saveReceivers(receivers);
+    renderContacts(); loadFavorites();
+    vibrate(15);
+}
+
+function deleteContact(id) {
+    const receivers = getReceivers();
+    const r = receivers.find(x => x.id === id);
+    if (!r) return;
+    if (!confirm('حذف جهة «' + r.name + '»؟')) return;
+    saveReceivers(receivers.filter(x => x.id !== id));
+    renderContacts(); loadFavorites(); renderDashboard(); renderSettingsInfo();
+    showToast('تم حذف الجهة');
+}
+
+function transferToContact(id) {
+    const r = getReceivers().find(x => x.id === id);
+    if (!r) return;
+    selectReceiver(r);
+    startTransfer();
+    wizardGo(2);
 }
 
 function selectReceiver(receiver) {
@@ -210,159 +343,206 @@ function selectReceiver(receiver) {
     vibrate(20);
 }
 
-function saveReceiver() {
-    vibrate(25);
-    
-    const name = document.getElementById('receiverName').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    
-    if (!name || !phone) {
-        showToast('أدخل الاسم والرقم');
-        return;
-    }
-    
+// Legacy hooks used by old pages
+function loadReceivers() { loadFavorites(); renderContacts(); }
+
+function loadFavorites() {
     const receivers = getReceivers();
-    
-    if (receivers.some(r => r.phone === phone)) {
-        showToast('الرقم محفوظ مسبقاً');
-        return;
-    }
-    
-    receivers.push({
-        id: Date.now(),
-        name,
-        phone,
-        favorite: false,
-        added: new Date().toISOString()
+    const section = document.getElementById('favoritesSection');
+    const list = document.getElementById('favoritesList');
+    if (!section || !list) return;
+    const favs = receivers.filter(r => r.favorite);
+    section.style.display = favs.length ? 'block' : 'none';
+    list.innerHTML = '';
+    favs.forEach(receiver => {
+        const item = document.createElement('div');
+        item.className = 'favorite-item';
+        item.innerHTML =
+            '<div class="favorite-avatar">' + escapeHtml(receiver.name.charAt(0)) + '</div>' +
+            '<div class="favorite-name">' + escapeHtml(receiver.name) + '</div>' +
+            '<div class="favorite-phone">' + escapeHtml(receiver.phone) + '</div>';
+        item.onclick = () => { selectReceiver(receiver); startTransfer(); wizardGo(2); };
+        list.appendChild(item);
     });
-    
-    saveReceivers(receivers);
-    loadReceivers();
-    showToast('✓ تم حفظ المستلم');
 }
 
-// ===== History Management =====
+// ===== History =====
 function getHistory() {
-    return JSON.parse(localStorage.getItem('history') || '[]');
+    try { return JSON.parse(localStorage.getItem('history') || '[]'); } catch (e) { return []; }
 }
 
 function saveHistory(data) {
     localStorage.setItem('history', JSON.stringify(data.slice(-50)));
 }
 
-function loadHistory() {
-    const container = document.getElementById('historyList');
+function historyEntryHtml(item) {
+    return '<div class="history-item-info">' +
+        '<div class="history-item-name">' + escapeHtml(item.name) +
+        '<span class="service-tag">' + escapeHtml(SERVICE_NAMES[item.service] || '') + '</span></div>' +
+        '<div class="history-item-phone">' + escapeHtml(item.phone) + '</div>' +
+        '<div class="history-item-date">' + escapeHtml(item.date || '') + '</div></div>' +
+        '<div class="history-item-amount">' + fmtNum(item.amount) + ' ₪</div>';
+}
+
+function renderRecent() {
+    const container = document.getElementById('recentList');
     if (!container) return;
-    
-    const history = getHistory().reverse();
-    const displayed = historyExpanded ? history : history.slice(0, 3);
-    
+    const history = getHistory().slice().reverse().slice(0, 3);
     container.innerHTML = '';
-    
-    if (displayed.length === 0) {
+    if (history.length === 0) {
         container.innerHTML = '<div class="history-empty">لا توجد تحويلات بعد</div>';
         return;
     }
-    
-    displayed.forEach(item => {
+    history.forEach(item => {
         const div = document.createElement('div');
         div.className = 'history-item';
-        div.innerHTML = `
-            <div class="history-item-info">
-                <div class="history-item-name">${item.name}</div>
-                <div class="history-item-phone">${item.phone}</div>
-                <div class="history-item-date">${item.date}</div>
-            </div>
-            <div class="history-item-amount">${item.amount} ₪</div>
-        `;
+        div.innerHTML = historyEntryHtml(item);
         container.appendChild(div);
     });
-    
-    const btn = document.getElementById('showMoreBtn');
-    if (btn) {
-        if (history.length > 3) {
-            btn.style.display = 'block';
-            btn.textContent = historyExpanded ? 'إخفاء' : 'عرض المزيد';
-        } else {
-            btn.style.display = 'none';
-        }
+}
+
+function setHistoryFilter(f) {
+    historyFilter = f;
+    document.querySelectorAll('[data-filter]').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+    renderHistory();
+}
+
+function renderHistory() {
+    const container = document.getElementById('historyList');
+    if (!container) return;
+    let history = getHistory().slice().reverse();
+    if (historyFilter !== 'all') history = history.filter(h => h.service === historyFilter);
+
+    const total = history.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+    const totalEl = document.getElementById('histTotal');
+    const countEl = document.getElementById('histCount');
+    const topEl = document.getElementById('histTop');
+    if (totalEl) totalEl.textContent = fmtNum(total) + ' ₪';
+    if (countEl) countEl.textContent = history.length;
+    if (topEl) {
+        const counts = {};
+        history.forEach(h => { counts[h.name] = (counts[h.name] || 0) + 1; });
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        topEl.textContent = top ? top[0] : '—';
+    }
+
+    container.innerHTML = '';
+    if (history.length === 0) {
+        container.innerHTML = '<div class="history-empty">لا توجد تحويلات' + (historyFilter !== 'all' ? ' بهذه الخدمة' : ' بعد') + '</div>';
+        return;
+    }
+    history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = historyEntryHtml(item);
+        container.appendChild(div);
+    });
+}
+
+// Legacy hook
+function loadHistory() { renderHistory(); renderRecent(); }
+
+function clearHistory() {
+    if (getHistory().length === 0) { showToast('السجل فاضي أصلاً'); return; }
+    if (!confirm('مسح سجل التحويلات كامل؟')) return;
+    saveHistory([]);
+    renderHistory(); renderRecent(); renderDashboard(); renderSettingsInfo();
+    showToast('تم مسح السجل');
+}
+
+// ===== Dashboard =====
+function entryTime(h) {
+    if (h.ts) return new Date(h.ts).getTime();
+    const t = Date.parse(h.date);
+    return isNaN(t) ? null : t;
+}
+
+function renderDashboard() {
+    const history = getHistory();
+    const now = new Date();
+    const monthItems = history.filter(h => {
+        const t = entryTime(h);
+        if (t == null) return false;
+        const d = new Date(t);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+    const monthTotal = monthItems.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+    const allTotal = history.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('monthTotal', fmtNum(monthTotal));
+    set('statMonthCount', monthItems.length);
+    set('statContacts', getReceivers().length);
+    set('statAllTotal', fmtNum(allTotal) + ' ₪');
+
+    const last = history[history.length - 1];
+    const lastEl = document.getElementById('lastTransferText');
+    if (lastEl) {
+        lastEl.textContent = last
+            ? 'آخر تحويلة: ' + fmtNum(last.amount) + ' ₪ لـ ' + last.name + ' • ' + (last.date || '')
+            : 'لا توجد تحويلات بعد — ابدأ أول تحويلة';
     }
 }
 
-function toggleHistory() {
-    historyExpanded = !historyExpanded;
-    loadHistory();
-}
-
-function loadLastAmount() {
-    const amount = localStorage.getItem('lastAmount');
-    if (amount) {
-        document.getElementById('amount').value = amount;
-    }
+// ===== Settings info =====
+function renderSettingsInfo() {
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('infoReceivers', getReceivers().length);
+    set('infoHistory', getHistory().length);
+    set('infoPassword', localStorage.getItem('ussd_password') ? 'محفوظة ✓' : 'غير محفوظة');
 }
 
 // ===== Password Management =====
 function getPassword() {
     let password = localStorage.getItem('ussd_password');
     if (!password) {
-        password = prompt('أدخل كلمة السر لجوال باي:');
-        if (password) {
-            localStorage.setItem('ussd_password', password);
-        }
+        password = prompt('أدخل كلمة سر محفظة Jawwal Pay:');
+        if (password) localStorage.setItem('ussd_password', password);
     }
     return password;
 }
 
 function clearPassword() {
     localStorage.removeItem('ussd_password');
+    renderSettingsInfo();
     showToast('تم حذف كلمة السر');
 }
 
 // ===== USSD Generation =====
 function generateUSSD() {
     vibrate(30);
-    
     const name = document.getElementById('receiverName').value.trim();
     const phone = document.getElementById('phone').value.trim();
     const amount = document.getElementById('amount').value.trim();
-    
-    if (!phone || !amount) {
-        showToast('أدخل الرقم والمبلغ');
-        return;
-    }
-    
+
+    if (!phone || !amount) { showToast('أدخل الرقم والمبلغ'); wizardGo(2); return; }
+
     showLoader(true);
-    
     setTimeout(() => {
         localStorage.setItem('lastAmount', amount);
-        
+
         if (selectedService === 'jawwal') {
             const password = getPassword();
-            if (!password) {
-                showLoader(false);
-                return;
-            }
+            if (!password) { showLoader(false); return; }
             currentUSSD = `*110*1*${password}*${phone}*${amount}*1#`;
         } else {
             currentUSSD = `*370*1*1*${phone}*${amount}#`;
         }
-        
+
         showLoader(false);
         openUSSDModal();
-        
-        // Save to history
+
         const history = getHistory();
         history.push({
             name: name || phone,
             phone,
             amount,
             service: selectedService,
-            date: new Date().toLocaleString('ar-PS')
+            date: new Date().toLocaleString('ar-PS'),
+            ts: Date.now()
         });
-        
         saveHistory(history);
-        loadHistory();
-        
+        renderHistory(); renderRecent(); renderDashboard(); renderSettingsInfo();
     }, 500);
 }
 
@@ -379,9 +559,7 @@ function openUSSDModal() {
 
 function closeUSSDModal() {
     const modal = document.getElementById('ussdModal');
-    if (modal) {
-        modal.classList.remove('show');
-    }
+    if (modal) modal.classList.remove('show');
 }
 
 function copyUSSD() {
@@ -404,26 +582,17 @@ function setupInstallPrompt() {
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        
         const banner = document.getElementById('installBanner');
         if (banner) banner.classList.add('show');
     });
-    
-    window.addEventListener('appinstalled', () => {
-        showToast('✓ تم تثبيت التطبيق');
-        deferredPrompt = null;
-    });
-    
-    const installBtn = document.getElementById('installBtn');
-    if (installBtn) {
-        installBtn.addEventListener('click', async () => {
+    const btn = document.getElementById('installBtn');
+    if (btn) {
+        btn.addEventListener('click', async () => {
             if (!deferredPrompt) return;
             deferredPrompt.prompt();
-            const choice = await deferredPrompt.userChoice;
-            if (choice.outcome === 'accepted') {
-                deferredPrompt = null;
-                dismissInstall();
-            }
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            dismissInstall();
         });
     }
 }
@@ -435,15 +604,13 @@ function dismissInstall() {
 
 // ===== iOS Detection =====
 function setupIOSDetection() {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-    const dismissed = localStorage.getItem('ios_install_dismissed');
-    
-    if (isIOS && !isStandalone && !dismissed) {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isIOS && !isStandalone && !localStorage.getItem('ios_install_dismissed')) {
         setTimeout(() => {
             const modal = document.getElementById('iosModal');
             if (modal) modal.classList.add('show');
-        }, 3000);
+        }, 2500);
     }
 }
 
@@ -471,7 +638,6 @@ function exportBackup() {
         theme: localStorage.getItem('theme'),
         exported: new Date().toISOString()
     };
-    
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -493,14 +659,23 @@ function importBackup(file) {
                 localStorage.setItem('theme', data.theme);
                 loadTheme();
             }
-            loadReceivers();
-            loadHistory();
+            renderAll();
             showToast('✓ تم الاستيراد بنجاح');
-        } catch {
+        } catch (err) {
             showToast('✗ ملف غير صالح');
         }
     };
     reader.readAsText(file);
+}
+
+function setupImport() {
+    const input = document.getElementById('importFile');
+    if (input) {
+        input.addEventListener('change', () => {
+            if (input.files && input.files[0]) importBackup(input.files[0]);
+            input.value = '';
+        });
+    }
 }
 
 function resetApp() {
@@ -510,12 +685,10 @@ function resetApp() {
     }
 }
 
-// ===== Settings Page Navigation =====
-function openSettings() {
-    window.location.href = 'settings.html';
-}
+// ===== Settings Navigation (legacy) =====
+function openSettings() { showView('settings'); }
 
-// Export for settings page
+// Export for any legacy page still referencing window.APP
 window.APP = {
     exportBackup,
     importBackup,

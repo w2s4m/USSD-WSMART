@@ -3,29 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+    <meta name="description" content="USSD WSMART — حوّل أموالك بسهولة عبر جوال باي وبال باي">
     <meta name="theme-color" content="#070d0b">
-    <meta name="description" content="USSD WSMART — حوّل أموالك بسرعة وأمان عبر جوال باي وبال باي">
+    <title>USSD WSMART v5.0</title>
 
-    <!-- PWA Meta Tags -->
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="USSD WSMART">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M96 150 L176 362 L256 208 L336 362 L416 150' fill='none' stroke='white' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M96 150 L176 362 L256 208 L336 362 L416 150' fill='none' stroke='white' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
-    <title>USSD WSMART v4.0</title>
-
-    <!-- Icons -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23059669'/><stop offset='1' stop-color='%230d9488'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><path d='M10 16 L21 48 L32 24 L43 48 L54 16' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23059669'/><stop offset='1' stop-color='%230d9488'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><path d='M10 16 L21 48 L32 24 L43 48 L54 16' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-
-    <!-- Manifest & SW -->
-    <link rel="manifest" href="manifest.json">
-
-    <!-- Fonts & Styles -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Styles -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,177 +32,298 @@
     <div id="splash" class="splash">
         <div class="splash-content">
             <div class="splash-icon">
-                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16 L21 48 L32 24 L43 48 L54 16" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M96 150 L176 362 L256 208 L336 362 L416 150" fill="none" stroke="white" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <h1>USSD WSMART</h1>
-            <p>حوّل أموالك بذكاء • v4.0</p>
+            <p>حوّل بذكاء… بسرعة وأمان</p>
         </div>
     </div>
 
-    <!-- Toast Notifications -->
+    <!-- Toast -->
     <div id="toast" class="toast"></div>
 
-    <!-- Loading Spinner -->
-    <div id="loader" class="loader">
-        <div class="spinner"></div>
-    </div>
+    <!-- Loader -->
+    <div id="loader" class="loader"><div class="spinner"></div></div>
 
-    <!-- Main App -->
+    <!-- App -->
     <div id="app" class="app">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-                <div class="header-left">
-                    <div class="app-icon">
-                        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 16 L21 48 L32 24 L43 48 L54 16" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </div>
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-brand">
+                <div class="app-icon">
+                    <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M96 150 L176 362 L256 208 L336 362 L416 150" fill="none" stroke="white" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </div>
-                <div class="header-center">
+                <div>
                     <h1 class="app-title">USSD WSMART</h1>
-                    <p class="header-subtitle" id="deviceName">جهازك</p>
-                </div>
-                <div class="header-right">
-                    <button class="btn-icon" onclick="toggleTheme()" title="تغيير المظهر">
-                        <i class="fas fa-moon"></i>
-                    </button>
-                    <a href="settings.html" class="btn-icon" title="الإعدادات">
-                        <i class="fas fa-cog"></i>
-                    </a>
+                    <p id="deviceName" class="header-subtitle">جهازي</p>
                 </div>
             </div>
-            <div class="header-info">
-                <span id="currentDate" class="info-item"><i class="fas fa-calendar"></i> <span id="dateText"></span></span>
-                <span id="currentTime" class="info-item"><i class="fas fa-clock"></i> <span id="timeText"></span></span>
-                <span id="networkStatus" class="info-item status-online"><i class="fas fa-wifi"></i> متصل</span>
-            </div>
+            <button class="btn-icon" onclick="toggleTheme()" title="المظهر" aria-label="تبديل المظهر">
+                <i id="themeIcon" class="fas fa-sun"></i>
+            </button>
+            <button class="btn-icon" onclick="showView('settings')" title="الإعدادات" aria-label="الإعدادات">
+                <i class="fas fa-gear"></i>
+            </button>
         </header>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Service Selection -->
-            <div class="card">
-                <h2 class="card-title">
-                    <i class="fas fa-wallet"></i>
-                    اختر وسيلة التحويل
-                </h2>
-                <p class="card-hint">اختر المحفظة اللي بدك تحوّل منها</p>
-                <div class="services-grid">
-                    <button class="service-btn active" data-service="jawwal">
-                        <div class="service-icon">
-                            <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gj)"/><rect x="23" y="11" width="18" height="42" rx="5" fill="none" stroke="#ffffff" stroke-width="3.5"/><line x1="28" y1="46" x2="36" y2="46" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/></svg>
-                        </div>
-                        <div class="service-name">جوال باي</div>
-                        <div class="service-desc">Jawwal Pay</div>
-                    </button>
-                    <button class="service-btn" data-service="palpay">
-                        <div class="service-icon">
-                            <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gp)"/><rect x="11" y="19" width="42" height="28" rx="6" fill="none" stroke="#ffffff" stroke-width="3.5"/><line x1="11" y1="28" x2="53" y2="28" stroke="#ffffff" stroke-width="3.5"/><line x1="16" y1="40" x2="26" y2="40" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/></svg>
-                        </div>
-                        <div class="service-name">بال باي</div>
-                        <div class="service-desc">Pal Pay</div>
-                    </button>
+        <!-- ===== View: Home ===== -->
+        <main id="view-home" class="view active">
+            <section class="hero-card">
+                <div class="hero-top">
+                    <span class="info-item"><i class="fas fa-calendar-day"></i> <span id="dateText">—</span></span>
+                    <span class="info-item"><i class="fas fa-clock"></i> <span id="timeText">—</span></span>
+                    <span class="info-item" id="networkStatus"><i class="fas fa-wifi"></i> متصل</span>
                 </div>
-            </div>
-
-            <!-- Form -->
-            <div class="card">
-                <h2 class="card-title">
-                    <i class="fas fa-money-bill-transfer"></i>
-                    تفاصيل التحويلة
-                </h2>
-
-                <div class="form-group">
-                    <label for="receiverName" class="form-label">اسم المستلم</label>
-                    <input type="text" id="receiverName" class="form-input" placeholder="مثال: محمد أحمد">
+                <div class="hero-label">إجمالي تحويلات هادا الشهر</div>
+                <div class="hero-amount"><span id="monthTotal">0</span> <small>₪</small></div>
+                <div class="hero-sub" id="lastTransferText">لا توجد تحويلات بعد — ابدأ أول تحويلة</div>
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-value" id="statMonthCount">0</div><div class="stat-label">عمليات الشهر</div></div>
+                    <div class="stat-box"><div class="stat-value" id="statContacts">0</div><div class="stat-label">جهاتي</div></div>
+                    <div class="stat-box"><div class="stat-value" id="statAllTotal">0 ₪</div><div class="stat-label">إجمالي الكل</div></div>
                 </div>
+            </section>
 
-                <div class="form-group">
-                    <label for="phone" class="form-label">رقم جوال المستلم</label>
-                    <input type="tel" id="phone" class="form-input" placeholder="0599 000 000">
-                </div>
-
-                <div class="form-group">
-                    <label for="amount" class="form-label">المبلغ بالشيكل (₪)</label>
-                    <input type="number" id="amount" class="form-input" placeholder="50" min="1">
-                    <div class="amount-chips">
-                        <button type="button" class="chip" onclick="quickAmount(this, 10)">10 ₪</button>
-                        <button type="button" class="chip" onclick="quickAmount(this, 20)">20 ₪</button>
-                        <button type="button" class="chip" onclick="quickAmount(this, 50)">50 ₪</button>
-                        <button type="button" class="chip" onclick="quickAmount(this, 100)">100 ₪</button>
-                        <button type="button" class="chip" onclick="quickAmount(this, 200)">200 ₪</button>
-                        <button type="button" class="chip" onclick="quickAmount(this, 500)">500 ₪</button>
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button class="btn btn-secondary" onclick="saveReceiver()">
-                        <i class="fas fa-bookmark"></i>
-                        احفظ في جهاتي
-                    </button>
-                    <button class="btn btn-primary" onclick="generateUSSD()">
-                        <i class="fas fa-paper-plane"></i>
-                        حوّل الآن
-                    </button>
-                </div>
-            </div>
-
-            <!-- Quick Contacts -->
-            <div id="favoritesSection" class="card" style="display:none;">
-                <h2 class="card-title">
-                    <i class="fas fa-star"></i>
-                    جهاتي المفضلة
-                </h2>
-                <div id="favoritesList" class="favorites-grid"></div>
-            </div>
-
-            <!-- Transaction History -->
-            <div class="card">
-                <h2 class="card-title">
-                    <i class="fas fa-clock-rotate-left"></i>
-                    سجل تحويلاتي
-                </h2>
-                <div id="historyList" class="history-list"></div>
-                <button id="showMoreBtn" class="btn btn-secondary" style="display:none;" onclick="toggleHistory()">
-                    عرض كل السجل
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="startTransfer()">
+                    <i class="fas fa-paper-plane"></i>
+                    <span><strong>تحويل جديد</strong><span>أرسل أموالاً الآن</span></span>
+                </button>
+                <button class="quick-btn" onclick="showView('contacts')">
+                    <i class="fas fa-user-plus"></i>
+                    <span><strong>جهة جديدة</strong><span>أضف مستلماً</span></span>
                 </button>
             </div>
 
-            <!-- Features -->
-            <div class="card">
-                <h2 class="card-title">
-                    <i class="fas fa-gem"></i>
-                    ليش USSD WSMART؟
-                </h2>
-                <div class="features-grid">
-                    <div class="feature-item">
-                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                        <h3>تحويل فوري</h3>
-                        <p>كود USSD جاهز بضغطة واحدة، بدون خطوات معقدة</p>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
-                        <h3>خصوصية تامة</h3>
-                        <p>بياناتك محفوظة على جهازك فقط، ولا تصل لأي خادم</p>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon"><i class="fas fa-wifi-slash"></i></div>
-                        <h3>يشتغل بدون نت</h3>
-                        <p>افتح التطبيق وحوّل حتى لو انقطع الإنترنت</p>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon"><i class="fas fa-user-check"></i></div>
-                        <h3>بدون تسجيل</h3>
-                        <p>لا حساب ولا كلمات سر معقدة — ابدأ فوراً</p>
-                    </div>
+            <section class="card" id="favoritesSection" style="display:none">
+                <h2 class="card-title"><i class="fas fa-star"></i> جهاتي المفضلة</h2>
+                <div id="favoritesList" class="favorites-grid"></div>
+            </section>
+
+            <section class="card">
+                <div class="view-head" style="margin-bottom:12px">
+                    <h2 class="card-title" style="margin:0"><i class="fas fa-clock-rotate-left"></i> آخر التحويلات</h2>
+                    <button class="chip" onclick="showView('history')">عرض الكل</button>
                 </div>
-            </div>
+                <div id="recentList" class="history-list"></div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title"><i class="fas fa-bolt"></i> ليش USSD WSMART؟</h2>
+                <div class="stats-grid" style="margin-top:0">
+                    <div class="stat-box"><div class="stat-value"><i class="fas fa-bolt"></i></div><div class="stat-label">تحويل فوري بكود USSD</div></div>
+                    <div class="stat-box"><div class="stat-value"><i class="fas fa-shield-halved"></i></div><div class="stat-label">بياناتك على جهازك بس</div></div>
+                    <div class="stat-box"><div class="stat-value"><i class="fas fa-wifi-slash"></i></div><div class="stat-label">يشتغل بدون إنترنت</div></div>
+                </div>
+            </section>
         </main>
 
-        <!-- Footer -->
+        <!-- ===== View: Transfer ===== -->
+        <main id="view-transfer" class="view">
+            <div class="view-head">
+                <h2 class="view-title">تحويل جديد</h2>
+                <span class="view-sub">3 خطوات وخلصت</span>
+            </div>
+
+            <div class="wizard-steps">
+                <div class="wstep active" id="wstep1"><div class="wstep-dot">1</div><span>الخدمة</span></div>
+                <div class="wstep-line"></div>
+                <div class="wstep" id="wstep2"><div class="wstep-dot">2</div><span>البيانات</span></div>
+                <div class="wstep-line"></div>
+                <div class="wstep" id="wstep3"><div class="wstep-dot">3</div><span>المراجعة</span></div>
+            </div>
+
+            <!-- Step 1: Service -->
+            <section class="wpanel active" id="wpanel1">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-wallet"></i> اختر وسيلة التحويل</h2>
+                    <div class="services-grid">
+                        <button type="button" class="service-btn active" data-service="jawwal">
+                            <div class="service-icon">
+                                <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="16" fill="url(#gj)"/><rect x="24" y="14" width="16" height="36" rx="4" fill="none" stroke="white" stroke-width="3"/><circle cx="32" cy="44" r="2" fill="white"/></svg>
+                            </div>
+                            <div class="service-name">Jawwal Pay</div>
+                            <div class="service-desc">*110#</div>
+                        </button>
+                        <button type="button" class="service-btn" data-service="palpay">
+                            <div class="service-icon">
+                                <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="16" fill="url(#gp)"/><rect x="13" y="22" width="38" height="24" rx="4" fill="none" stroke="white" stroke-width="3"/><line x1="13" y1="30" x2="51" y2="30" stroke="white" stroke-width="3"/><rect x="17" y="38" width="9" height="4" rx="1.5" fill="white"/></svg>
+                            </div>
+                            <div class="service-name">Pal Pay</div>
+                            <div class="service-desc">*370#</div>
+                        </button>
+                    </div>
+                    <div class="wizard-nav">
+                        <button class="btn btn-primary" onclick="wizardNext(2)">التالي <i class="fas fa-arrow-left"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Details -->
+            <section class="wpanel" id="wpanel2">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-receipt"></i> تفاصيل التحويلة</h2>
+                    <div class="form-group">
+                        <label class="form-label" for="receiverName">اسم المستلم</label>
+                        <input type="text" id="receiverName" class="form-input" placeholder="مثال: أحمد محمد" autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">رقم الجوال</label>
+                        <input type="tel" id="phone" class="form-input" placeholder="059XXXXXXX" inputmode="numeric" autocomplete="tel">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="amount">المبلغ (₪)</label>
+                        <input type="number" id="amount" class="form-input" placeholder="0.00" min="1" step="0.01" inputmode="decimal">
+                        <div class="amount-chips">
+                            <button type="button" class="chip" onclick="quickAmount(10)">10 ₪</button>
+                            <button type="button" class="chip" onclick="quickAmount(20)">20 ₪</button>
+                            <button type="button" class="chip" onclick="quickAmount(50)">50 ₪</button>
+                            <button type="button" class="chip" onclick="quickAmount(100)">100 ₪</button>
+                            <button type="button" class="chip" onclick="quickAmount(200)">200 ₪</button>
+                            <button type="button" class="chip" onclick="quickAmount(500)">500 ₪</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-block" onclick="saveReceiver()">
+                        <i class="fas fa-bookmark"></i> احفظ في جهاتي
+                    </button>
+                    <div class="wizard-nav">
+                        <button class="btn btn-outline" onclick="wizardGo(1)"><i class="fas fa-arrow-right"></i> رجوع</button>
+                        <button class="btn btn-primary" onclick="wizardNext(3)">مراجعة <i class="fas fa-arrow-left"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Review -->
+            <section class="wpanel" id="wpanel3">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-clipboard-check"></i> راجع قبل ما تحوّل</h2>
+                    <div class="review-row"><span>الخدمة</span><strong id="reviewService">—</strong></div>
+                    <div class="review-row"><span>المستلم</span><strong id="reviewName">—</strong></div>
+                    <div class="review-row"><span>رقم الجوال</span><strong id="reviewPhone" dir="ltr">—</strong></div>
+                    <div class="review-row"><span>المبلغ</span><strong class="review-amount" id="reviewAmount">—</strong></div>
+                    <div class="wizard-nav">
+                        <button class="btn btn-outline" onclick="wizardGo(2)"><i class="fas fa-arrow-right"></i> تعديل</button>
+                        <button class="btn btn-primary" onclick="generateUSSD()"><i class="fas fa-paper-plane"></i> حوّل الآن</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ===== View: Contacts ===== -->
+        <main id="view-contacts" class="view">
+            <div class="view-head">
+                <h2 class="view-title">جهاتي</h2>
+                <span class="view-sub" id="contactsCount">0 جهة</span>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="contactSearch" class="form-input" placeholder="ابحث بالاسم أو الرقم…">
+            </div>
+            <div id="contactsList" class="contacts-list"></div>
+            <section class="card">
+                <h2 class="card-title"><i class="fas fa-user-plus"></i> إضافة جهة</h2>
+                <div class="form-group">
+                    <label class="form-label" for="cName">الاسم</label>
+                    <input type="text" id="cName" class="form-input" placeholder="اسم المستلم">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="cPhone">رقم الجوال</label>
+                    <input type="tel" id="cPhone" class="form-input" placeholder="059XXXXXXX" inputmode="numeric">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="addContact()"><i class="fas fa-plus"></i> إضافة الجهة</button>
+            </section>
+        </main>
+
+        <!-- ===== View: History ===== -->
+        <main id="view-history" class="view">
+            <div class="view-head">
+                <h2 class="view-title">سجل تحويلاتي</h2>
+                <button class="chip" onclick="clearHistory()"><i class="fas fa-trash"></i> مسح الكل</button>
+            </div>
+            <section class="card">
+                <div class="stats-grid" style="margin-top:0">
+                    <div class="stat-box"><div class="stat-value" id="histTotal">0 ₪</div><div class="stat-label">مجموع المعروض</div></div>
+                    <div class="stat-box"><div class="stat-value" id="histCount">0</div><div class="stat-label">عدد العمليات</div></div>
+                    <div class="stat-box"><div class="stat-value" id="histTop" style="font-size:14.5px">—</div><div class="stat-label">أكثر جهة تحويلاً</div></div>
+                </div>
+                <div class="filter-chips" style="margin-top:14px">
+                    <button type="button" class="chip active" data-filter="all" onclick="setHistoryFilter('all')">الكل</button>
+                    <button type="button" class="chip" data-filter="jawwal" onclick="setHistoryFilter('jawwal')">Jawwal Pay</button>
+                    <button type="button" class="chip" data-filter="palpay" onclick="setHistoryFilter('palpay')">Pal Pay</button>
+                </div>
+            </section>
+            <div id="historyList" class="history-list"></div>
+        </main>
+
+        <!-- ===== View: Settings ===== -->
+        <main id="view-settings" class="view">
+            <div class="view-head">
+                <h2 class="view-title">الإعدادات</h2>
+                <span class="view-sub">USSD WSMART v5.0</span>
+            </div>
+
+            <section class="card">
+                <h2 class="card-title"><i class="fas fa-database"></i> بياناتي</h2>
+                <div class="stats-grid" style="margin-top:0">
+                    <div class="stat-box"><div class="stat-value" id="infoReceivers">0</div><div class="stat-label">الجهات المحفوظة</div></div>
+                    <div class="stat-box"><div class="stat-value" id="infoHistory">0</div><div class="stat-label">التحويلات</div></div>
+                    <div class="stat-box"><div class="stat-value" id="infoPassword" style="font-size:14.5px">—</div><div class="stat-label">كلمة سر جوال باي</div></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title"><i class="fas fa-key"></i> كلمة السر</h2>
+                <p class="card-hint">كلمة سر محفظة Jawwal Pay المستخدمة في أكواد التحويل.</p>
+                <button class="btn btn-secondary btn-block" onclick="clearPassword()"><i class="fas fa-trash"></i> حذف كلمة السر المحفوظة</button>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title"><i class="fas fa-cloud-arrow-up"></i> النسخ الاحتياطي</h2>
+                <p class="card-hint">صدّر جهاتك وسجلّك بملف واحد، واستورده بأي وقت على أي جهاز.</p>
+                <div class="setting-actions">
+                    <button class="btn btn-primary btn-block" onclick="exportBackup()"><i class="fas fa-download"></i> تصدير نسخة احتياطية</button>
+                    <label class="btn btn-secondary btn-block" style="cursor:pointer">
+                        <i class="fas fa-upload"></i> استيراد نسخة
+                        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+                    </label>
+                </div>
+            </section>
+
+            <section class="card danger-zone">
+                <h2 class="card-title"><i class="fas fa-triangle-exclamation"></i> منطقة الخطر</h2>
+                <p class="card-hint">إعادة تعيين التطبيق بتحذف كل شي: الجهات، السجل، وكلمة السر.</p>
+                <button class="btn btn-block" style="background:rgba(248,113,113,.14);color:var(--error);border:1.5px solid rgba(248,113,113,.4)" onclick="resetApp()">
+                    <i class="fas fa-rotate-left"></i> إعادة تعيين التطبيق
+                </button>
+            </section>
+        </main>
+
         <footer class="footer">
-            <p>USSD WSMART v4.0</p>
-            <p class="footer-credit">بياناتك محفوظة على جهازك فقط 🔒</p>
+            <p>USSD WSMART v5.0</p>
+            <p>حوّل بذكاء… بسرعة وأمان</p>
         </footer>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button class="nav-item active" data-nav="home" onclick="showView('home')"><i class="fas fa-house"></i> الرئيسية</button>
+            <button class="nav-item" data-nav="transfer" onclick="startTransfer()"><i class="fas fa-paper-plane"></i> تحويل</button>
+            <button class="nav-item" data-nav="contacts" onclick="showView('contacts')"><i class="fas fa-address-book"></i> جهاتي</button>
+            <button class="nav-item" data-nav="history" onclick="showView('history')"><i class="fas fa-clock-rotate-left"></i> سجلّي</button>
+        </div>
+    </nav>
+
+    <!-- Install Banner -->
+    <div id="installBanner" class="install-banner">
+        <div class="install-content">
+            <div>
+                <strong>ثبّت USSD WSMART</strong>
+                <p>ضيفه لشاشتك الرئيسية واشتغل فيه بدون متصفح</p>
+            </div>
+            <button id="installBtn" class="btn btn-primary">تثبيت</button>
+            <button class="btn-close" onclick="dismissInstall()" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
+        </div>
     </div>
 
     <!-- USSD Modal -->
@@ -211,89 +331,48 @@
         <div class="modal-overlay" onclick="closeUSSDModal()"></div>
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fas fa-code"></i> كود التحويل جاهز</h2>
-                <button class="btn-close" onclick="closeUSSDModal()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <h2><i class="fas fa-mobile-screen-button"></i> كود التحويل جاهز</h2>
+                <button class="btn-close" onclick="closeUSSDModal()" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <textarea id="ussdPreview" class="ussd-preview" readonly></textarea>
-                <div class="ussd-info">
-                    <p><strong>📋 ملاحظة:</strong> انسخ الكود وألصقه في الهاتف أو اتصل مباشرة</p>
-                </div>
+                <div class="ussd-info">اضغط «اتصال» لتنفيذ الكود مباشرة من جوالك، أو انسخه واطلبه يدوياً.</div>
             </div>
             <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="copyUSSD()">
-                    <i class="fas fa-copy"></i>
-                    نسخ الكود
-                </button>
-                <button class="btn btn-primary" onclick="callUSSD()">
-                    <i class="fas fa-phone"></i>
-                    اتصال الآن
-                </button>
-                <button class="btn btn-outline" onclick="closeUSSDModal()">
-                    <i class="fas fa-check"></i>
-                    تم
-                </button>
+                <button class="btn btn-secondary" onclick="copyUSSD()"><i class="fas fa-copy"></i> نسخ</button>
+                <button class="btn btn-primary" onclick="callUSSD()"><i class="fas fa-phone"></i> اتصال</button>
             </div>
         </div>
     </div>
 
-    <!-- Install Banner (Android/Desktop) -->
-    <div id="installBanner" class="install-banner">
-        <div class="install-content">
-            <div>
-                <strong>📱 ثبّت USSD WSMART</strong>
-                <p>وصول أسرع من شاشتك الرئيسية، ويشتغل بدون نت</p>
-            </div>
-            <button id="installBtn" class="btn btn-primary">تثبيت</button>
-            <button class="btn-close" onclick="dismissInstall()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- iOS Install Guide -->
+    <!-- iOS Install Modal -->
     <div id="iosModal" class="modal">
         <div class="modal-overlay" onclick="closeIOSGuide()"></div>
         <div class="modal-content">
             <div class="modal-header">
-                <h2>📱 تثبيت على iPhone</h2>
-                <button class="btn-close" onclick="closeIOSGuide()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <h2><i class="fab fa-apple"></i> التثبيت على iPhone</h2>
+                <button class="btn-close" onclick="closeIOSGuide()" aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <ol class="ios-steps">
-                    <li>اضغط زر <strong>المشاركة</strong> في أسفل الشاشة</li>
-                    <li>اختر <strong>إضافة إلى الشاشة الرئيسية</strong></li>
-                    <li>أدخل اسم التطبيق واضغط <strong>إضافة</strong></li>
+                    <li>اضغط زر المشاركة <i class="fas fa-arrow-up-from-bracket"></i> في Safari</li>
+                    <li>اختر «إضافة إلى الشاشة الرئيسية»</li>
+                    <li>اضغط «إضافة» — وخلصت</li>
                 </ol>
             </div>
             <div class="modal-actions">
-                <button class="btn btn-primary" onclick="closeIOSGuide()">فهمت</button>
+                <button class="btn btn-primary btn-block" onclick="closeIOSGuide()">تمام</button>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="app.js" defer></script>
     <script>
-        // Quick amount chips
-        function quickAmount(el, value) {
-            document.getElementById('amount').value = value;
-            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-            el.classList.add('active');
-        }
-
-        // Register Service Worker
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(reg => console.log('✓ SW registered'))
-                    .catch(err => console.log('✗ SW error:', err));
-            });
+        // Quick amount chips (kept inline like v4)
+        function quickAmount(v) {
+            var el = document.getElementById('amount');
+            if (el) el.value = v;
         }
     </script>
+    <script src="app.js"></script>
 </body>
 </html>
