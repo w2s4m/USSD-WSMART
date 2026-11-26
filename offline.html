@@ -3,188 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#070d0b">
     <title>بدون اتصال - USSD WSMART</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%230f172a' width='180' height='180'/><text x='90' y='110' font-size='80' font-weight='bold' text-anchor='middle' fill='%232563eb' font-family='Arial'>₪</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23059669'/><stop offset='1' stop-color='%230d9488'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><path d='M10 16 L21 48 L32 24 L43 48 L54 16' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
     <link rel="manifest" href="manifest.json">
     <style>
         :root {
-            --primary: #2563eb;
-            --secondary: #06b6d4;
-            --bg: #0f172a;
-            --text: #ffffff;
-            --text-secondary: #cbd5e1;
+            --primary: #059669;
+            --secondary: #0d9488;
+            --bg: #070d0b;
+            --text: #f2f7f4;
+            --text-secondary: #b9c9c0;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            -webkit-font-smoothing: antialiased;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, var(--bg) 0%, #0a0f1f 100%);
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background:
+                radial-gradient(800px 420px at 85% -10%, rgba(16,185,129,.18), transparent 60%),
+                linear-gradient(160deg, var(--bg) 0%, #0c1511 100%);
             color: var(--text);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             padding: 20px;
         }
 
-        .offline-container {
-            text-align: center;
-            max-width: 400px;
-            animation: slideUp 0.5s ease;
-        }
+        .offline-container { text-align: center; max-width: 400px; animation: slideUp 0.5s ease; }
 
         .offline-icon {
-            font-size: 80px;
-            margin-bottom: 20px;
-            animation: bounce 2s ease infinite;
+            width: 96px; height: 96px; margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, rgba(5,150,105,.20), rgba(13,148,136,.10));
+            border: 1px solid rgba(16,185,129,.35); border-radius: 28px;
+            font-size: 44px; animation: bounce 2s ease infinite;
         }
 
         .offline-title {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 12px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 28px; font-weight: 800; margin-bottom: 12px;
+            background: linear-gradient(90deg, #34d399, #2dd4bf);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
 
-        .offline-message {
-            color: var(--text-secondary);
-            margin-bottom: 24px;
-            line-height: 1.6;
-        }
+        .offline-message { color: var(--text-secondary); margin-bottom: 24px; line-height: 1.7; }
 
         .offline-tips {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 20px;
-            text-align: right;
+            background: rgba(16, 28, 22, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 20px; padding: 16px; margin-bottom: 20px; text-align: right;
         }
-
-        .offline-tips h3 {
-            font-size: 14px;
-            margin-bottom: 12px;
-            color: var(--primary);
-        }
-
-        .offline-tips ul {
-            list-style: none;
-            text-align: right;
-        }
-
+        .offline-tips h3 { font-size: 14px; margin-bottom: 12px; color: #34d399; }
+        .offline-tips ul { list-style: none; text-align: right; }
         .offline-tips li {
-            font-size: 13px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: flex-end;
+            font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;
+            display: flex; align-items: center; gap: 8px; justify-content: flex-end;
         }
-
-        .offline-tips li::before {
-            content: '✓';
-            color: var(--primary);
-            font-weight: bold;
-        }
+        .offline-tips li::before { content: '✓'; color: #10b981; font-weight: bold; }
 
         .offline-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
             padding: 14px 28px;
             background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
+            color: white; border: none; border-radius: 14px;
+            font-size: 16px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; text-decoration: none; font-family: inherit;
+            box-shadow: 0 10px 26px rgba(5, 150, 105, 0.35);
         }
-
-        .offline-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-        }
-
-        .offline-button:active {
-            transform: translateY(0);
-        }
+        .offline-button:hover { transform: translateY(-2px); }
+        .offline-button:active { transform: translateY(0); }
 
         .offline-status {
-            margin-top: 24px;
-            padding: 12px;
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            border-radius: 12px;
-            font-size: 12px;
-            color: var(--text-secondary);
+            margin-top: 24px; padding: 12px;
+            background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.30);
+            border-radius: 14px; font-size: 12px; color: var(--text-secondary);
         }
+        .offline-status strong { color: #f59e0b; }
 
-        .offline-status strong {
-            color: #ef4444;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes bounce {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-10px);
-            }
-        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
         @media (max-width: 480px) {
-            .offline-title {
-                font-size: 24px;
-            }
-
-            .offline-icon {
-                font-size: 60px;
-            }
-
-            .offline-button {
-                width: 100%;
-            }
+            .offline-title { font-size: 24px; }
+            .offline-button { width: 100%; }
         }
     </style>
 </head>
 <body>
     <div class="offline-container">
         <div class="offline-icon">📶</div>
-        
-        <h1 class="offline-title">بدون اتصال بالإنترنت</h1>
-        
+
+        <h1 class="offline-title">انقطع الاتصال</h1>
+
         <p class="offline-message">
-            لا يمكن الوصول إلى هذه الصفحة في الوقت الحالي. تحقق من اتصالك بالإنترنت.
+            ما في إنترنت حالياً — بس لا تقلق، التحويل بالأساس بيتم عبر شبكة الاتصال، وكتير من مميزات التطبيق بتشتغل بدون نت.
         </p>
 
         <div class="offline-tips">

@@ -1,9 +1,9 @@
 // =============================
-// USSD WSMART v3.0 - App Logic
+// USSD WSMART v4.0 - App Logic
 // =============================
 
-const APP_VERSION = '3.0';
-const CACHE_VERSION = 'ussd-wsmart-v3.0';
+const APP_VERSION = '4.0';
+const CACHE_VERSION = 'ussd-wsmart-v4.0';
 let selectedService = 'jawwal';
 let currentUSSD = '';
 let historyExpanded = false;

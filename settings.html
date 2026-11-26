@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#070d0b">
     <title>الإعدادات - USSD WSMART</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%230f172a' width='180' height='180'/><text x='90' y='110' font-size='80' font-weight='bold' text-anchor='middle' fill='%232563eb' font-family='Arial'>₪</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23059669'/><stop offset='1' stop-color='%230d9488'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><path d='M10 16 L21 48 L32 24 L43 48 L54 16' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
     <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -16,12 +19,13 @@
         <header class="header">
             <div class="header-content">
                 <div class="header-left">
-                    <a href="index.html" class="btn-icon">
-                        <i class="fas fa-arrow-left"></i>
+                    <a href="index.html" class="btn-icon" title="رجوع">
+                        <i class="fas fa-arrow-right"></i>
                     </a>
                 </div>
                 <div class="header-center">
                     <h1 class="app-title">الإعدادات</h1>
+                    <p class="header-subtitle">تحكّم كامل بتجربتك وبياناتك</p>
                 </div>
                 <div class="header-right"></div>
             </div>
@@ -32,45 +36,46 @@
             <!-- Receivers Management -->
             <div class="card">
                 <h2 class="card-title">
-                    <i class="fas fa-users"></i>
-                    المستقبلون المحفوظون
+                    <i class="fas fa-address-book"></i>
+                    جهاتي المحفوظة
                 </h2>
                 <div id="receiversList" class="receivers-list"></div>
                 <button class="btn btn-secondary" onclick="deleteAllReceivers()" style="margin-top: 12px;">
                     <i class="fas fa-trash"></i>
-                    حذف الكل
+                    حذف كل الجهات
                 </button>
             </div>
 
             <!-- Password Management -->
             <div class="card">
                 <h2 class="card-title">
-                    <i class="fas fa-lock"></i>
-                    الأمان
+                    <i class="fas fa-shield-halved"></i>
+                    الأمان وكلمة السر
                 </h2>
                 <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">
-                    كلمة السر تُحفظ محلياً في جهازك فقط
+                    كلمة السر تُحفظ محلياً في جهازك فقط، ولا تغادره أبداً
                 </p>
                 <button class="btn btn-secondary" onclick="APP.clearPassword()">
                     <i class="fas fa-key"></i>
-                    حذف كلمة السر
+                    حذف كلمة السر المحفوظة
                 </button>
             </div>
 
             <!-- Backup & Restore -->
             <div class="card">
                 <h2 class="card-title">
-                    <i class="fas fa-download"></i>
-                    النسخة الاحتياطية
+                    <i class="fas fa-cloud-arrow-down"></i>
+                    النسخ الاحتياطي
                 </h2>
+                <p class="card-hint" style="margin-top:-10px;">صدّر جهاتك وسجلك بملف واحد، واستورده بأي وقت</p>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
                     <button class="btn btn-secondary" onclick="APP.exportBackup()">
                         <i class="fas fa-download"></i>
-                        تصدير النسخة
+                        تصدير نسخة احتياطية
                     </button>
                     <button class="btn btn-secondary" onclick="importBackupFile()">
                         <i class="fas fa-upload"></i>
-                        استيراد النسخة
+                        استيراد نسخة احتياطية
                     </button>
                     <input type="file" id="backupFile" accept=".json" style="display: none;" onchange="handleBackupImport(this)">
                 </div>
@@ -79,16 +84,16 @@
             <!-- App Information -->
             <div class="card">
                 <h2 class="card-title">
-                    <i class="fas fa-info-circle"></i>
+                    <i class="fas fa-circle-info"></i>
                     عن التطبيق
                 </h2>
                 <div style="font-size: 13px; color: var(--text-secondary);">
                     <p><strong>التطبيق:</strong> USSD WSMART</p>
-                    <p><strong>الإصدار:</strong> 3.0</p>
-                    <p><strong>النوع:</strong> تطبيق ويب (PWA)</p>
+                    <p><strong>الإصدار:</strong> 4.0 — تصميم جديد كلياً</p>
+                    <p><strong>النوع:</strong> تطبيق ويب تقدمي (PWA)</p>
                     <p><strong>اللغة:</strong> العربية</p>
                     <p style="margin-top: 12px;">
-                        تطبيق آمن وسريع لتحويل الأموال عبر جوال باي وبال باي
+                        أسرع وأأمن طريقة لتحويل الأموال عبر جوال باي وبال باي — بدون خوادم، وبياناتك تبقى على جهازك.
                     </p>
                 </div>
             </div>
@@ -96,22 +101,22 @@
             <!-- Danger Zone -->
             <div class="card danger-zone">
                 <h2 class="card-title" style="color: var(--error);">
-                    <i class="fas fa-exclamation-triangle"></i>
+                    <i class="fas fa-triangle-exclamation" style="background: rgba(248,113,113,.12); color: var(--error);"></i>
                     منطقة الخطر
                 </h2>
                 <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">
                     هذه الإجراءات غير قابلة للتراجع
                 </p>
                 <button class="btn btn-secondary" onclick="APP.resetApp()" style="background: rgba(239, 68, 68, 0.1); color: var(--error); border: 1px solid var(--error);">
-                    <i class="fas fa-redo"></i>
-                    إعادة تعيين التطبيق
+                    <i class="fas fa-rotate-left"></i>
+                    إعادة تعيين التطبيق بالكامل
                 </button>
             </div>
         </main>
 
         <!-- Footer -->
         <footer class="footer">
-            <p>USSD WSMART v3.0</p>
+            <p>USSD WSMART v4.0</p>
         </footer>
     </div>
 
@@ -120,12 +125,12 @@
         function loadReceiversList() {
             const receivers = APP.getReceivers();
             const list = document.getElementById('receiversList');
-            
+
             if (receivers.length === 0) {
-                list.innerHTML = '<div class="history-empty">لا توجد مستقبلون محفوظون</div>';
+                list.innerHTML = '<div class="history-empty">لا توجد جهات محفوظة بعد</div>';
                 return;
             }
-            
+
             list.innerHTML = receivers.map((r, i) => `
                 <div class="receiver-item">
                     <div>
@@ -154,7 +159,7 @@
         }
 
         function deleteReceiver(index) {
-            if (confirm('حذف هذا المستقبل؟')) {
+            if (confirm('حذف هذه الجهة؟')) {
                 const receivers = APP.getReceivers();
                 const name = receivers[index].name;
                 receivers.splice(index, 1);
@@ -165,10 +170,10 @@
         }
 
         function deleteAllReceivers() {
-            if (confirm('هل أنت متأكد؟ سيتم حذف جميع المستقبلين')) {
+            if (confirm('هل أنت متأكد؟ سيتم حذف جميع الجهات المحفوظة')) {
                 APP.saveReceivers([]);
                 loadReceiversList();
-                APP.showToast('✓ تم حذف جميع المستقبلين');
+                APP.showToast('✓ تم حذف جميع الجهات');
             }
         }
 
