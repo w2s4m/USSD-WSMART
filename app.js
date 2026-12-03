@@ -1,11 +1,11 @@
 // =============================
-// USSD WSMART v5.2 - App System
+// USSD WSMART v5.4 - App System
 // Single-page app: views, dashboard, wizard, contacts, history
 // Storage keys unchanged from v3/v4 (receivers, history, theme,
 // ussd_password, lastAmount, ios_install_dismissed)
 // =============================
 
-const APP_VERSION = '5.2';
+const APP_VERSION = '5.4';
 
 let currentUSSD = '';
 let selectedService = 'jawwal';
@@ -13,7 +13,7 @@ let deferredPrompt = null;
 let historyFilter = 'all';
 let wizardStep = 1;
 
-const SERVICE_NAMES = { jawwal: 'Jawwal Pay', palpay: 'Pal Pay' };
+const SERVICE_NAMES = { jawwal: 'Jawwal Pay', 'jawwal-balance': 'تحويل رصيد جوال', palpay: 'Pal Pay', ooredoo: 'أوريدو – تحويل رصيد' };
 
 // ===== App Init =====
 document.addEventListener('DOMContentLoaded', () => {
@@ -35,10 +35,10 @@ function initApp() {
     setupSearch();
     setupImport();
 
-    // Deep links: manifest shortcuts (?service=jawwal|palpay) and ?view=
+    // Deep links: manifest shortcuts (?service=jawwal|jawwal-balance|palpay|ooredoo) and ?view=
     const params = new URLSearchParams(location.search);
     const svc = params.get('service');
-    if (svc === 'jawwal' || svc === 'palpay') {
+    if (svc === 'jawwal' || svc === 'jawwal-balance' || svc === 'palpay' || svc === 'ooredoo') {
         selectService(svc);
         showView('transfer');
     } else if (params.get('view')) {
@@ -77,9 +77,9 @@ function toggleTheme() {
 }
 
 function updateThemeIcon() {
-    const icon = document.getElementById('themeIcon');
-    if (!icon) return;
-    icon.className = document.body.classList.contains('light-theme') ? 'fas fa-moon' : 'fas fa-sun';
+    const use = document.getElementById('themeUse');
+    if (!use) return;
+    use.setAttribute('href', document.body.classList.contains('light-theme') ? '#i-moon' : '#i-sun');
 }
 
 // ===== UI Helpers =====
@@ -140,10 +140,10 @@ function setupNetworkListener() {
         if (!el) return;
         if (navigator.onLine) {
             el.classList.remove('status-offline'); el.classList.add('status-online');
-            el.innerHTML = '<i class="fas fa-wifi"></i> متصل';
+            el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-wifi"></use></svg> متصل';
         } else {
             el.classList.remove('status-online'); el.classList.add('status-offline');
-            el.innerHTML = '<i class="fas fa-wifi-slash"></i> بدون اتصال';
+            el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-wifi-off"></use></svg> بدون اتصال';
         }
     };
     window.addEventListener('online', update);
@@ -181,6 +181,10 @@ function selectService(service) {
     document.querySelectorAll('.service-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.service === service);
     });
+    const note = document.getElementById('ooredooNote');
+    if (note) note.style.display = service === 'ooredoo' ? 'block' : 'none';
+    const jbNote = document.getElementById('jawwalBalanceNote');
+    if (jbNote) jbNote.style.display = service === 'jawwal-balance' ? 'block' : 'none';
     vibrate(20);
 }
 
@@ -293,11 +297,11 @@ function renderContacts(filter) {
             '<div class="contact-main"><div class="contact-name">' + escapeHtml(r.name) + '</div>' +
             '<div class="contact-phone">' + escapeHtml(r.phone) + '</div></div>' +
             '<div class="contact-actions">' +
-            '<button class="icon-action" title="تحويل"><i class="fas fa-paper-plane"></i></button>' +
-            '<button class="icon-action fav' + (r.favorite ? ' fav-on' : '') + '" title="المفضلة"><i class="fas fa-star"></i></button>' +
-            '<button class="icon-action danger del" title="حذف"><i class="fas fa-trash"></i></button>' +
+            '<button class="icon-action xfer" title="تحويل"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></button>' +
+            '<button class="icon-action fav' + (r.favorite ? ' fav-on' : '') + '" title="المفضلة"><svg class="ic fill" aria-hidden="true"><use href="#i-star"></use></svg></button>' +
+            '<button class="icon-action danger del" title="حذف"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg></button>' +
             '</div>';
-        item.querySelector('.fa-paper-plane').closest('button').onclick = () => transferToContact(r.id);
+        item.querySelector('.xfer').onclick = () => transferToContact(r.id);
         item.querySelector('.fav').onclick = () => toggleFavorite(r.id);
         item.querySelector('.del').onclick = () => deleteContact(r.id);
         list.appendChild(item);
@@ -609,9 +613,13 @@ function generateUSSD() {
         if (selectedService === 'jawwal') {
             const password = getPassword();
             if (!password) { showLoader(false); return; }
-            currentUSSD = `*110*1*${password}*${phone}*${amount}*1#`;
-        } else {
+            currentUSSD = `*110*1*${phone}*${amount}*${password}#`;
+        } else if (selectedService === 'jawwal-balance') {
+            currentUSSD = `*111*8*1*${phone}*${amount}#`;
+        } else if (selectedService === 'palpay') {
             currentUSSD = `*370*1*1*${phone}*${amount}#`;
+        } else if (selectedService === 'ooredoo') {
+            currentUSSD = `*110*1*${phone}*${amount}#`;
         }
 
         showLoader(false);
@@ -662,6 +670,12 @@ function callUSSD() {
     window.location.href = `tel:${encoded}`;
 }
 
+// ===== Quick Services (one-tap dial codes, no wizard, no history) =====
+function quickDial(code) {
+    vibrate(20);
+    window.location.href = `tel:${encodeURIComponent(code)}`;
+}
+
 // ===== Install Prompt =====
 function setupInstallPrompt() {
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -708,6 +722,7 @@ function closeIOSGuide() {
 // ===== Service Worker Update =====
 function setupServiceWorkerUpdate() {
     if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             showToast('✓ تم تحديث التطبيق');
         });
