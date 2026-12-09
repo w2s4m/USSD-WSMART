@@ -1,11 +1,11 @@
 // =============================
-// USSD WSMART v5.4 - App System
+// USSD WSMART v5.5 - App System
 // Single-page app: views, dashboard, wizard, contacts, history
 // Storage keys unchanged from v3/v4 (receivers, history, theme,
 // ussd_password, lastAmount, ios_install_dismissed)
 // =============================
 
-const APP_VERSION = '5.4';
+const APP_VERSION = '5.5';
 
 let currentUSSD = '';
 let selectedService = 'jawwal';
