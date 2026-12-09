@@ -1,11 +1,11 @@
 // =============================
-// USSD WSMART v5.5 - App System
+// USSD WSMART v5.6 - App System
 // Single-page app: views, dashboard, wizard, contacts, history
 // Storage keys unchanged from v3/v4 (receivers, history, theme,
 // ussd_password, lastAmount, ios_install_dismissed)
 // =============================
 
-const APP_VERSION = '5.5';
+const APP_VERSION = '5.6';
 
 let currentUSSD = '';
 let selectedService = 'jawwal';
@@ -705,6 +705,9 @@ function dismissInstall() {
 function setupIOSDetection() {
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    // شريط سفاري الزجاجي الشفاف على الآيفون بيغطي أعلى الصفحة بوضع المتصفح —
+    // هاد الكلاس بينزّل شريط التطبيق لتحته (شوف body.ios-browser في style.css)
+    if (isIOS && !isStandalone) document.body.classList.add('ios-browser');
     if (isIOS && !isStandalone && !localStorage.getItem('ios_install_dismissed')) {
         setTimeout(() => {
             const modal = document.getElementById('iosModal');

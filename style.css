@@ -1,5 +1,5 @@
 /* ============================================================
-   USSD WSMART v5.5 — App System (تحديث جمالي: إصلاح لطخة الهيدر + تلميع الواجهة)
+   USSD WSMART v5.6 — App System (تحديث جمالي + إصلاح تداخل شريط الآيفون الشفاف)
    Single-page app: views + bottom navigation + transfer wizard
    Brand: emerald gradient on deep green-charcoal, gold accent
    ============================================================ */
@@ -147,6 +147,9 @@ body {
     box-shadow: 0 10px 28px rgba(0,0,0,.28);
 }
 body.light-theme .topbar { background: linear-gradient(160deg, rgba(238,245,241,.98), rgba(238,245,241,.95)); }
+/* وضع متصفح الآيفون (سفاري): الشريط الزجاجي الشفاف تبع النظام بيغطي أعلى الصفحة،
+   فننزّل شريط التطبيق تحته بمسافة ثابتة — بالتطبيق المثبّت هاد الكلاس مش موجود */
+body.ios-browser .topbar { padding-top: calc(62px + env(safe-area-inset-top)); }
 .topbar-brand { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
 .app-icon {
     width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
