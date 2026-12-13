@@ -1,5 +1,5 @@
 /* ============================================================
-   USSD WSMART v5.7 — App System (تحديث جمالي + إصلاح تداخل شريط الآيفون الشفاف)
+   USSD WSMART v5.8 — App System (ميزات v5.8: محفظة/QR/بصمة/نسخ مشفر + كشف قدرات Native)
    Single-page app: views + bottom navigation + transfer wizard
    Brand: emerald gradient on deep green-charcoal, gold accent
    ============================================================ */
@@ -478,3 +478,55 @@ body.ios-browser .topbar { padding-top: calc(78px + env(safe-area-inset-top)); }
     .hero-amount { font-size: 33px; }
     .app-title { font-size: 17.5px; }
 }
+
+/* ---------- v5.8: estimated balance / wallet paste / QR / native settings ---------- */
+.balance-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.balance-label { font-size: 13px; color: var(--text-secondary); font-weight: 700; }
+.balance-value { font-size: 30px; font-weight: 800; line-height: 1.2; color: var(--primary-light); }
+.balance-value.balance-negative { color: var(--error); }
+.balance-hint { color: var(--text-tertiary); font-size: 12px; margin-top: 2px; }
+.wallet-textarea { resize: vertical; min-height: 76px; line-height: 1.7; font-weight: 500; }
+.wallet-preview { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 14px; }
+.wallet-preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wallet-preview-grid .form-group { margin-bottom: 4px; }
+select.form-input { appearance: none; -webkit-appearance: none; }
+.input-with-btn { display: flex; gap: 9px; }
+.input-with-btn .form-input { flex: 1; min-width: 0; }
+.input-side-btn { flex-shrink: 0; padding: 13px 16px; }
+.amount-warn {
+    display: flex; align-items: center; gap: 7px; margin-top: 9px;
+    background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.35);
+    border-radius: var(--radius-md); padding: 9px 12px;
+    font-size: 13px; font-weight: 700; color: var(--warning);
+}
+.chip-last { border-color: rgba(16,185,129,.45); color: var(--primary-light); background: var(--gradient-soft); }
+.history-item-amount.amount-in { color: var(--success); }
+.service-tag.dir-tag-in { background: rgba(16,185,129,.16); color: var(--success); }
+.service-tag.dir-tag-out { background: rgba(245,158,11,.14); color: var(--warning); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 14px; }
+.setting-row-label { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 700; }
+.setting-row-label .ic { color: var(--primary-light); width: 19px; height: 19px; }
+.switch { position: relative; display: inline-block; flex-shrink: 0; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch-track {
+    display: block; width: 52px; height: 30px; border-radius: 99px;
+    background: var(--surface-light); border: 1.5px solid var(--border); transition: all var(--transition);
+    position: relative;
+}
+.switch-track::after {
+    content: ''; position: absolute; top: 3px; inset-inline-start: 3px;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--text-tertiary);
+    transition: all var(--transition);
+}
+.switch input:checked + .switch-track { background: var(--gradient); border-color: transparent; }
+.switch input:checked + .switch-track::after { transform: translateX(-22px); background: #fff; }
+[dir="ltr"] .switch input:checked + .switch-track::after { transform: translateX(22px); }
+.enc-divider { border-top: 1px dashed var(--border); margin: 16px 0 14px; }
+.enc-title { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; margin-bottom: 8px; }
+.enc-title .ic { color: var(--primary-light); }
+.result-body {
+    white-space: pre-wrap; word-break: break-word; line-height: 1.8; font-size: 15px;
+    background: var(--surface-light); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 14px;
+}
+.qr-video { width: 100%; border-radius: var(--radius-md); background: #000; aspect-ratio: 1; object-fit: cover; }
